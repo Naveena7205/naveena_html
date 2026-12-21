@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FUN WITH HTML</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HOME PAGE -->
+<section id="homePage" class="page">
+    <div class="card home">
+        <h1>🎉 FUN WITH HTML 🎉</h1>
+        <p>Welcome to our Registration Website!</p>
+        <button onclick="showPage('loginPage')">Sign In</button>
+        <button onclick="showPage('registerPage')">Create Account</button>
+    </div>
+</section>
+
+<!-- SIGN IN PAGE -->
+<section id="loginPage" class="page hidden">
+    <div class="card">
+        <h2>Sign In</h2>
+
+        <form onsubmit="confirmSignIn(event)">
+            <label>Email</label>
+            <input type="email" id="loginEmail"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <div class="password-box">
+                <input type="password" id="loginPassword"
+                       placeholder="Enter password" required>
+                <button type="button"
+                        onclick="togglePassword('loginPassword', this)">👁</button>
+            </div>
+
+            <button type="submit">Confirm & Sign In</button>
+        </form>
+
+        <p>New user?
+            <a href="#" onclick="showPage('registerPage')">Create Account</a>
+        </p>
+        <button class="back" onclick="showPage('homePage')">Back</button>
+    </div>
+</section>
+
+<!-- REGISTRATION PAGE -->
+<section id="registerPage" class="page hidden">
+    <div class="card">
+        <h2>Create Your Account</h2>
+
+        <form id="registerForm" onsubmit="registerUser(event)">
+
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="Enter your name" required>
+
+            <label>Age</label>
+            <input type="number" id="age" min="1" max="120"
+                   placeholder="Enter your age" required>
+
+            <label>Phone Number</label>
+            <input type="tel" id="phone" pattern="[0-9]{10}"
+                   maxlength="10" placeholder="10 digit mobile number" required>
+
+            <label>Date of Birth</label>
+            <input type="date" id="dob" required>
+
+            <label>Email</label>
+            <input type="email" id="registerEmail"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <div class="password-box">
+                <input type="password" id="registerPassword"
+                       placeholder="Create password" required>
+                <button type="button"
+                        onclick="togglePassword('registerPassword', this)">👁</button>
+            </div>
+
+            <button type="submit">Submit Registration</button>
+        </form>
+
+        <button class="back" onclick="showPage('homePage')">Back to Home</button>
+    </div>
+</section>
+
+<!-- SUCCESS PAGE -->
+<section id="successPage" class="page hidden">
+    <div class="card">
+        <h1>🎉 Registration Successful!</h1>
+        <p>Your account has been created successfully.</p>
+        <button onclick="newRegister()">Register Another Account</button>
+        <button class="back" onclick="showPage('homePage')">Back to Home</button>
+    </div>
+</section>
+
+<script>
+    // Show selected page
+    function showPage(pageId) {
+        document.querySelectorAll(".page").forEach(page => {
+            page.classList.add("hidden");
+        });
+
+        document.getElementById(pageId).classList.remove("hidden");
+    }
+
+    // Show and hide password
+    function togglePassword(id, button) {
+        const password = document.getElementById(id);
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "🙈";
+        } else {
+            password.type = "password";
+            button.textContent = "👁";
+        }
+    }
+
+    // Confirm email and password before opening registration
+    function confirmSignIn(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        if (!email || !password) {
+            alert("Please enter email and password");
+            return;
+        }
+
+        // Pass entered email and password to registration form
+        document.getElementById("registerEmail").value = email;
+        document.getElementById("registerPassword").value = password;
+
+        showPage("registerPage");
+    }
+
+    // Save registered accounts
+    function getUsers() {
+        return JSON.parse(localStorage.getItem("funUsers") || "{}");
+    }
+
+    function registerUser(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const age = document.getElementById("age").value;
+        const phone = document.getElementById("phone").value;
+        const dob = document.getElementById("dob").value;
+        const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+        const password = document.getElementById("registerPassword").value;
+
+        let users = getUsers();
+
+        if (users[email]) {
+            alert("This email is already registered. Please use another email.");
+            return;
+        }
+
+        users[email] = {
+            name: name,
+            age: age,
+            phone: phone,
+            dob: dob,
+            password: password
+        };
+
+        localStorage.setItem("funUsers", JSON.stringify(users));
+
+        document.getElementById("registerForm").reset();
+
+        // Clear login fields too
+        document.getElementById("loginEmail").value = "";
+        document.getElementById("loginPassword").value = "";
+
+        showPage("successPage");
+    }
+
+    // Open a fresh registration form
+    function newRegister() {
+        document.getElementById("registerForm").reset();
+        showPage("registerPage");
+    }
+</script>
+
+</body>
+</html>
